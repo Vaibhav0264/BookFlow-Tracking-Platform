@@ -86,7 +86,7 @@ const router = createBrowserRouter(
     },
   ],
   {
-    basename: "/React-BMS",
+    basename: import.meta.env.BASE_URL.replace(/\/$/, "") || "/",
   },
 );
 

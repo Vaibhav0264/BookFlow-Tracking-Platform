@@ -59,7 +59,7 @@ npm run coverage  # run tests and generate coverage
 
 ## Routes and deployment base path
 
-The app uses `/React-BMS` as its React Router basename and Vite build base. The production bundle is therefore configured for `https://vaibhav-sf.github.io/React-BMS/`. If deploying under a different path or domain, update `basename` in `src/router.tsx` and `base` in `vite.config.ts` together.
+The app uses Vite's `BASE_URL` as its React Router basename. The default build uses `/`, which works when the app is served from a domain root. For a GitHub Pages project site or another subpath deployment, set `VITE_BASE_PATH` to the deployment path in `Frontend/.env.local` or in the deployment environment (for example, `VITE_BASE_PATH=/your-project/`). Vite applies that value to both generated asset URLs and the router basename.
 
 The repository GitHub Actions workflow at [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs lint, frontend tests, and a production build. It does not deploy the site.
 
