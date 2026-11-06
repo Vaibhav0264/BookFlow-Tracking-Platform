@@ -1,0 +1,108 @@
+{
+  "info": {
+    "name": "BookFlow API",
+    "description": "Local API smoke-test requests. Keep Postman's cookie jar enabled for localhost.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "csrfToken", "value": "" },
+    { "key": "bookId", "value": "" },
+    { "key": "userEmail", "value": "testuser@example.com" },
+    { "key": "userPassword", "value": "ChangeThisTestPassword123!" },
+    { "key": "adminEmail", "value": "admin@example.com" },
+    { "key": "adminPassword", "value": "ChangeThisAdminPassword123!" }
+  ],
+  "item": [
+    {
+      "name": "1. Get CSRF token",
+      "request": { "method": "GET", "url": "{{baseUrl}}/auth/csrf" },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('CSRF token returned', function () { pm.response.to.have.status(200); });",
+          "pm.collectionVariables.set('csrfToken', pm.response.json().data.csrfToken);"
+        ] }
+      }]
+    },
+    {
+      "name": "2. Register regular user",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/auth/register"
+      }
+    },
+    {
+      "name": "3. User login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "4. Current user",
+      "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" }
+    },
+    {
+      "name": "5. Book dashboard statistics",
+      "request": { "method": "GET", "url": "{{baseUrl}}/books/stats" }
+    },
+    {
+      "name": "6. List books",
+      "request": { "method": "GET", "url": "{{baseUrl}}/books?page=1&limit=20" }
+    },
+    {
+      "name": "7. Admin login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/auth/admin/login"
+      }
+    },
+    {
+      "name": "8. Create book (admin only)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Clean Code\",\n  \"author\": \"Robert C. Martin\",\n  \"isbn\": \"9780132350884\",\n  \"publicationDate\": \"2008-08-01\",\n  \"genre\": \"Other\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/books"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "if (pm.response.code === 201) pm.collectionVariables.set('bookId', pm.response.json().data.id);"
+        ] }
+      }]
+    },
+    {
+      "name": "9. Update book (admin only)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }],
+        "body": { "mode": "raw", "raw": "{\n  \"genre\": \"Technology\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/books/{{bookId}}"
+      }
+    },
+    {
+      "name": "10. Delete book (admin only)",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "X-CSRF-Token", "value": "{{csrfToken}}" }],
+        "url": "{{baseUrl}}/books/{{bookId}}"
+      }
+    },
+    {
+      "name": "11. Logout",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "X-CSRF-Token", "value": "{{csrfToken}}" }],
+        "url": "{{baseUrl}}/auth/logout"
+      }
+    }
+  ]
+}
