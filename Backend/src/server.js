@@ -3,7 +3,7 @@ import { env } from "./config/env.js";
 import { prisma } from "./config/database.js";
 
 const server = app.listen(env.PORT, () => {
-  console.log(`BookFlow API listening on http://localhost:${env.PORT}`);
+  console.log(`BookFlow API listening on https://bookflow-tracking-platform.onrender.com/api/v1`);
 });
 
 let shuttingDown = false;
